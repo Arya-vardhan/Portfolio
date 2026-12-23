@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,187 +11,559 @@
   <link rel="shortcut icon" href="/favicon.ico">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Oswald:wght@500;700&display=swap"
+    rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    body {
-      font-family: 'IBM Plex Sans', -apple-system, sans-serif;
+    * {
+      box-sizing: border-box;
     }
+
+    body {
+      font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      color: #0a0a0a;
+      background: #120e0a;
+      margin: 0;
+    }
+
     .font-mono {
       font-family: 'IBM Plex Mono', monospace;
     }
+
+    /* Screen preview stage */
+    .preview-stage {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      overflow: hidden;
+      padding: 6px 0 32px;
+    }
+
+    .a4-scaler {
+      transform-origin: top center;
+      will-change: transform;
+    }
+
+    /* True 1:1 A4 Sheet (210mm x 297mm) — shared between screen preview & PDF export */
+    .page-card {
+      position: relative;
+      width: 210mm;
+      min-height: 297mm;
+      background: #ffffff;
+      padding: 7.5mm 11mm;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      border-radius: 2px;
+    }
+
+    /* Visual A4 bottom-edge marker (screen only, shows exact page boundary) */
+    .page-boundary-line {
+      position: absolute;
+      top: 297mm;
+      left: 0;
+      right: 0;
+      border-top: 1px dashed rgba(153, 27, 27, 0.55);
+      pointer-events: none;
+    }
+
+    /* Shared resume typography (identical on screen A4 preview and printed PDF) */
+    .resume-header {
+      margin-top: 0;
+      padding-bottom: 8px;
+    }
+
+    .resume-header h1 {
+      font-size: 29px;
+      line-height: 1;
+    }
+
+    .resume-section {
+      margin-top: 10px;
+      break-inside: avoid;
+    }
+
+    .resume-section>*+* {
+      margin-top: 4px;
+    }
+
+    .resume-section h2 {
+      margin-bottom: 4px;
+      padding-bottom: 2px;
+      font-size: 10px;
+    }
+
+    .resume-section p {
+      font-size: 10.6px;
+      line-height: 1.36;
+    }
+
+    .exp-list {
+      gap: 6px;
+    }
+
+    .exp-list>div>*+* {
+      margin-top: 1px;
+    }
+
+    .exp-list h3 {
+      font-size: 12.2px;
+    }
+
+    .exp-bullets {
+      font-size: 10.5px;
+      line-height: 1.32;
+      padding-top: 1px;
+    }
+
+    .exp-bullets>li+li {
+      margin-top: 2px;
+    }
+
+    .proj-grid {
+      gap: 6px;
+    }
+
+    .proj-card {
+      padding: 5px 9px;
+      break-inside: avoid;
+    }
+
+    .proj-card>*+* {
+      margin-top: 1px;
+    }
+
+    .proj-card p {
+      font-size: 10.2px;
+      line-height: 1.32;
+    }
+
+    .cert-grid {
+      gap: 6px;
+    }
+
+    .cert-card {
+      padding: 5px 9px;
+      font-size: 10px;
+      break-inside: avoid;
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 7.5mm 11mm;
+    }
+
     @media print {
+
+      html,
       body {
-        background: white !important;
-        color: black !important;
+        background: #ffffff !important;
+        color: #0a0a0a !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        height: auto !important;
+        min-height: 0 !important;
+        display: block !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
       }
-      .no-print {
+
+      .no-print,
+      .page-boundary-line {
         display: none !important;
       }
+
+      .preview-stage {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+
+      .a4-scaler {
+        transform: none !important;
+        height: auto !important;
+        width: auto !important;
+      }
+
       .page-card {
         box-shadow: none !important;
         border: none !important;
+        border-radius: 0 !important;
         padding: 0 !important;
-        max-width: 100% !important;
+        margin: 0 !important;
+        width: 100% !important;
+        height: auto !important;
+        min-height: 0 !important;
+      }
+
+      .resume-section {
+        margin-top: 9.5px !important;
+      }
+
+      a {
+        text-decoration: none !important;
       }
     }
   </style>
 </head>
-<body class="bg-[#120e0a] text-stone-900 min-h-screen py-10 px-4 flex justify-center">
 
-  <div class="page-card max-w-4xl w-full bg-white p-8 sm:p-12 rounded-lg shadow-2xl border border-stone-300 relative space-y-8">
-    
-    <!-- Top Action Bar (no print) -->
-    <div class="no-print flex items-center justify-between border-b pb-4">
-      <a href="../index.html" class="inline-flex items-center gap-2 px-3 py-1.5 rounded bg-stone-900 text-stone-100 font-mono text-xs hover:bg-stone-800 transition-colors">
-        ← Return to Investigation Board
+<body class="min-h-screen py-5 px-3 flex flex-col items-center">
+
+  <!-- Top Toolbar (screen only, sits above the A4 sheet) -->
+  <div
+    class="no-print w-full max-w-[210mm] mb-4 flex flex-wrap items-center justify-between gap-2.5 bg-[#1c1610] border border-[#3a2e22] rounded-lg px-3 py-2.5 shadow-xl">
+    <div class="flex items-center gap-2.5">
+      <a href="../index.html"
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-neutral-900 text-neutral-100 border border-neutral-700 font-mono text-xs hover:bg-neutral-800 transition-colors">
+        ← Board
       </a>
-      <button onclick="window.print()" class="px-4 py-1.5 rounded bg-red-700 text-white font-mono text-xs font-bold hover:bg-red-800 transition-colors flex items-center gap-1.5">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-        <span>Print / Save PDF</span>
-      </button>
+      <span id="page-status"
+        class="font-mono text-[11px] text-amber-200/90 px-2 py-1 rounded bg-[#120e0a] border border-[#3a2e22]">
+        A4 • 210 × 297 mm
+      </span>
     </div>
 
-    <!-- Header Section -->
-    <header class="border-b-2 border-stone-900 pb-6 flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4">
-      <div>
-        <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-stone-950 uppercase">
-          Arya Vardhan Gelli
-        </h1>
-        <p class="font-mono text-sm text-red-700 font-semibold mt-1">
-          PE Autonomous Vehicle SWQ @ Cognizant | Ex-OSP Design Engineer
-        </p>
-        <p class="text-xs text-stone-600 mt-1">
-          Electronics &amp; Communication Engineering • Embedded Systems &amp; Network Security
-        </p>
-      </div>
-
-      <div class="font-mono text-xs text-stone-600 space-y-0.5 text-left sm:text-right">
-        <div><strong>Phone:</strong> +91 9381074100</div>
-        <div><strong>Email:</strong> aryavardhan.gelli@outlook.com</div>
-        <div><strong>Location:</strong> Hyderabad, Telangana, India</div>
-        <div><strong>LinkedIn:</strong> linkedin.com/in/gelli-arya-vardhan</div>
-        <div><strong>GitHub:</strong> github.com/Arya-vardhan</div>
-      </div>
-    </header>
-
-    <!-- Professional Summary -->
-    <section class="space-y-2">
-      <h2 class="font-mono text-xs font-bold uppercase tracking-wider text-stone-500 border-b pb-1">Professional Summary</h2>
-      <p class="text-sm text-stone-800 leading-relaxed">
-        Final-year B.Tech graduate in Electronics and Communication Engineering (2022–2025) with specialized industrial experience in autonomous vehicle software quality at <strong>Cognizant</strong> and Outside Plant (OSP) telecommunications infrastructure drafting at <strong>CADSYS</strong>. Cisco-certified in Cybersecurity Analysis and Networking Protocols. Hands-on experience developing microcontroller automation solutions using Raspberry Pi and ESP32.
-      </p>
-    </section>
-
-    <!-- Work Experience -->
-    <section class="space-y-4">
-      <h2 class="font-mono text-xs font-bold uppercase tracking-wider text-stone-500 border-b pb-1">Work Experience</h2>
-
-      <div class="space-y-1">
-        <div class="flex justify-between items-baseline">
-          <h3 class="font-bold text-base text-stone-950">PE - Autonomous Vehicle SWQ (Software Quality)</h3>
-          <span class="font-mono text-xs text-stone-500">Jan 2026 – Present (11 mos)</span>
-        </div>
-        <div class="text-xs font-medium text-stone-700">Cognizant • Hyderabad, Telangana, India</div>
-        <ul class="text-xs text-stone-700 list-disc list-inside space-y-1 pt-1">
-          <li>Analyzing autonomous driving system behavior for enterprise client vehicle deployments.</li>
-          <li>Operating high-definition mapping validation tools and analyzing multi-sensor telemetry datasets.</li>
-          <li>Executing regression validation suites to ensure system safety and software reliability.</li>
-        </ul>
-      </div>
-
-      <div class="space-y-1">
-        <div class="flex justify-between items-baseline">
-          <h3 class="font-bold text-base text-stone-950">Junior Design Engineer</h3>
-          <span class="font-mono text-xs text-stone-500">April 2025 – Nov 2025 (8 mos)</span>
-        </div>
-        <div class="text-xs font-medium text-stone-700">CADSYS (India) Limited • Hyderabad, Telangana, India</div>
-        <ul class="text-xs text-stone-700 list-disc list-inside space-y-1 pt-1">
-          <li>Drafted Outside Plant (OSP) telecommunications infrastructure designs utilizing Aramis-DT.</li>
-          <li>Calculated structural utility pole sag and tension validation, ensuring adherence to safety clearances.</li>
-          <li>Routed optical fiber distribution networks and verified terminal address assignments for client work prints.</li>
-        </ul>
-      </div>
-
-      <div class="space-y-1">
-        <div class="flex justify-between items-baseline">
-          <h3 class="font-bold text-base text-stone-950">Product Development Intern</h3>
-          <span class="font-mono text-xs text-stone-500">June 2024 – August 2024 (3 mos)</span>
-        </div>
-        <div class="text-xs font-medium text-stone-700">Vishnuspire • Bhimavaram, Andhra Pradesh, India</div>
-        <ul class="text-xs text-stone-700 list-disc list-inside space-y-1 pt-1">
-          <li>Prototyped a Reverse Vending Machine (RVM) using a Raspberry Pi 4 controller for automated bottle recycling.</li>
-          <li>Integrated ultrasonic and infrared proximity sensors with dual-chute servo motor actuators.</li>
-          <li>Engineered automated Python GPIO daemon for item detection, tally logging, and sensor verification.</li>
-        </ul>
-      </div>
-    </section>
-
-    <!-- Education -->
-    <section class="space-y-3">
-      <h2 class="font-mono text-xs font-bold uppercase tracking-wider text-stone-500 border-b pb-1">Education</h2>
-
-      <div class="flex justify-between items-baseline">
-        <div>
-          <div class="font-bold text-sm text-stone-950">Vishnu Institute of Technology (Autonomous)</div>
-          <div class="text-xs text-stone-700">Bachelor of Technology (B.Tech), Electronics and Communication Engineering</div>
-        </div>
-        <span class="font-mono text-xs text-stone-500">2022 – 2025</span>
-      </div>
-
-      <div class="flex justify-between items-baseline">
-        <div>
-          <div class="font-bold text-sm text-stone-950">Smt. B. Seetha Polytechnic</div>
-          <div class="text-xs text-stone-700">Diploma, Electronics and Communication Engineering</div>
-        </div>
-        <span class="font-mono text-xs text-stone-500">2019 – 2022</span>
-      </div>
-    </section>
-
-    <!-- Certifications -->
-    <section class="space-y-2">
-      <h2 class="font-mono text-xs font-bold uppercase tracking-wider text-stone-500 border-b pb-1">Accredited Certifications</h2>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-        <div class="p-2 bg-stone-50 rounded border border-stone-200">
-          <strong>Cisco Networking Academy:</strong> Junior Cybersecurity Analyst Career Path
-        </div>
-        <div class="p-2 bg-stone-50 rounded border border-stone-200">
-          <strong>Cisco Networking Academy:</strong> Networking Basics (Protocols &amp; IP Addressing)
-        </div>
-        <div class="p-2 bg-stone-50 rounded border border-stone-200">
-          <strong>Cisco Networking Academy:</strong> IT Essentials (PC Hardware &amp; OS Maintenance)
-        </div>
-        <div class="p-2 bg-stone-50 rounded border border-stone-200">
-          <strong>Udemy:</strong> Ethical Hacking &amp; Penetration Testing Fundamentals
-        </div>
-      </div>
-    </section>
-
-    <!-- Technical Skills -->
-    <section class="space-y-2">
-      <h2 class="font-mono text-xs font-bold uppercase tracking-wider text-stone-500 border-b pb-1">Technical Skills</h2>
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-        <div>
-          <div class="font-mono font-bold text-stone-900">Embedded &amp; IoT</div>
-          <div class="text-stone-600">Raspberry Pi, ESP32, Arduino, Sensors &amp; Actuators, GPIO</div>
-        </div>
-        <div>
-          <div class="font-mono font-bold text-stone-900">Autonomous &amp; QA</div>
-          <div class="text-stone-600">AV SWQ, HD Mapping Tools, System Analysis, Regression Testing</div>
-        </div>
-        <div>
-          <div class="font-mono font-bold text-stone-900">Telecom &amp; CAD</div>
-          <div class="text-stone-600">Aramis-DT, Katapault, Sag Validation, Optical Fiber Routing</div>
-        </div>
-        <div>
-          <div class="font-mono font-bold text-stone-900">Networking &amp; Code</div>
-          <div class="text-stone-600">Python, Linux, TCP/IP, Vulnerability Analysis, SQL, Git</div>
-        </div>
-      </div>
-    </section>
-
+    <div class="flex flex-wrap items-center gap-2">
+      <button id="zoom-toggle" type="button"
+        class="px-2.5 py-1.5 rounded bg-[#2a2118] text-neutral-100 border border-[#4d3d2c] font-mono text-[11px] hover:bg-[#382c20] transition-colors">
+        Fit Page
+      </button>
+      <a href="../Arya_Vardhan_Gelli_Resume.docx" download="Arya_Vardhan_Gelli_Resume.docx"
+        class="px-3 py-1.5 rounded bg-blue-800 text-white font-mono text-xs font-bold hover:bg-blue-900 transition-colors inline-flex items-center gap-1.5 shadow-sm">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
+        </svg>
+        <span>Word (.docx)</span>
+      </a>
+      <a href="../Arya_Vardhan_Gelli_Resume.pdf" download="Arya_Vardhan_Gelli_Resume.pdf"
+        class="px-3.5 py-1.5 rounded bg-red-800 text-white font-mono text-xs font-bold hover:bg-red-900 transition-colors inline-flex items-center gap-1.5 shadow-sm">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
+        </svg>
+        <span>Download PDF</span>
+      </a>
+    </div>
   </div>
 
-</body>
-</html>
+  <!-- A4 Preview Stage -->
+  <div id="preview-stage" class="preview-stage">
+    <div id="a4-scaler" class="a4-scaler">
+      <main id="a4-sheet" class="page-card">
+        <div class="page-boundary-line" aria-hidden="true"></div>
 
+        <!-- Header Section -->
+        <header class="resume-header border-b-2 border-neutral-950 flex justify-between items-end gap-4">
+          <div class="min-w-0">
+            <h1 class="font-bold tracking-tight text-neutral-950 uppercase">
+              Arya Vardhan Gelli
+            </h1>
+            <p class="font-mono text-[11.2px] text-red-800 font-semibold mt-1.5 whitespace-nowrap">
+              Software Quality &amp; IT Professional | Former PE Autonomous Vehicle SWQ
+            </p>
+            <p class="text-[10.5px] font-medium text-neutral-800 mt-1 whitespace-nowrap">
+              Electronics &amp; Communication Engineering • Software, Networking &amp; Embedded Systems
+            </p>
+          </div>
+
+          <div class="font-mono text-[10.5px] text-neutral-900 space-y-0.5 text-right leading-snug shrink-0">
+            <div><strong class="text-neutral-950">Phone:</strong> <a href="tel:+919381074100"
+                class="hover:underline text-neutral-900">+91 9381074100</a></div>
+            <div><strong class="text-neutral-950">Email:</strong> <a href="mailto:aryavardhan.gelli@outlook.com"
+                class="hover:underline text-neutral-900">aryavardhan.gelli@outlook.com</a></div>
+            <div><strong class="text-neutral-950">LinkedIn:</strong> <a
+                href="https://www.linkedin.com/in/gelli-arya-vardhan/" target="_blank" rel="noopener noreferrer"
+                class="hover:underline text-neutral-900">linkedin.com/in/gelli-arya-vardhan</a></div>
+            <div><strong class="text-neutral-950">GitHub:</strong> <a href="https://github.com/Arya-vardhan"
+                target="_blank" rel="noopener noreferrer"
+                class="hover:underline text-neutral-900">github.com/Arya-vardhan</a></div>
+          </div>
+        </header>
+
+        <!-- Professional Summary -->
+        <section class="resume-section">
+          <h2 class="font-mono font-bold uppercase tracking-wider text-neutral-950 border-b border-neutral-400">
+            Professional Summary
+          </h2>
+          <p class="text-neutral-900">
+            Electronics and Communication Engineering graduate (B.Tech, 2022–2025) with industry experience in
+            autonomous vehicle software quality assurance at <strong>Cognizant</strong> and Outside Plant (OSP)
+            telecommunications infrastructure design at <strong>CADSYS</strong>. Seeking software and IT roles to apply
+            hands-on skills in software testing, regression validation, networking, Linux, Python, SQL, and embedded
+            systems to deliver reliable, production-ready solutions.
+          </p>
+        </section>
+
+        <!-- Work Experience -->
+        <section class="resume-section">
+          <h2 class="font-mono font-bold uppercase tracking-wider text-neutral-950 border-b border-neutral-400">
+            Work Experience
+          </h2>
+
+          <div class="exp-list flex flex-col">
+            <div>
+              <div class="flex justify-between items-baseline gap-4">
+                <h3 class="font-bold text-neutral-950">PE Autonomous Vehicle SWQ</h3>
+                <span class="font-mono text-[11px] font-medium text-neutral-800 shrink-0">Jan 2026 – Nov 2026</span>
+              </div>
+              <div class="text-[11.5px] font-semibold text-neutral-800">Cognizant • Hyderabad, Telangana, India</div>
+              <ul class="exp-bullets text-neutral-900 list-disc list-outside pl-4">
+                <li>Evaluated autonomous driving system behavior across enterprise client vehicle deployments to verify
+                  expected operational performance.</li>
+                <li>Validated high-definition (HD) mapping data and reviewed multi-sensor telemetry datasets within
+                  structured quality assurance (QA) workflows.</li>
+                <li>Executed regression testing and validation checks to uphold system safety, accuracy, and software
+                  reliability standards.</li>
+              </ul>
+            </div>
+
+            <div>
+              <div class="flex justify-between items-baseline gap-4">
+                <h3 class="font-bold text-neutral-950">Junior Design Engineer</h3>
+                <span class="font-mono text-[11px] font-medium text-neutral-800 shrink-0">Apr 2025 – Nov 2025</span>
+              </div>
+              <div class="text-[11.5px] font-semibold text-neutral-800">CADSYS (India) Limited • Hyderabad, Telangana,
+                India</div>
+              <ul class="exp-bullets text-neutral-900 list-disc list-outside pl-4">
+                <li>Drafted Outside Plant (OSP) telecommunications infrastructure designs using Aramis-DT in accordance
+                  with engineering specifications.</li>
+                <li>Performed utility pole sag and tension calculations to verify structural compliance with safety
+                  clearance standards.</li>
+                <li>Routed optical fiber distribution networks and verified terminal address assignments for accurate
+                  client construction work prints.</li>
+              </ul>
+            </div>
+
+            <div>
+              <div class="flex justify-between items-baseline gap-4">
+                <h3 class="font-bold text-neutral-950">Product Development Intern</h3>
+                <span class="font-mono text-[11px] font-medium text-neutral-800 shrink-0">Jun 2024 – Aug 2024</span>
+              </div>
+              <div class="text-[11.5px] font-semibold text-neutral-800">Vishnuspire • Bhimavaram, Andhra Pradesh, India
+              </div>
+              <ul class="exp-bullets text-neutral-900 list-disc list-outside pl-4">
+                <li>Prototyped a Reverse Vending Machine (RVM) powered by a Raspberry Pi 4 controller for automated
+                  bottle sorting and recycling.</li>
+                <li>Integrated ultrasonic and infrared (IR) proximity sensors with dual-chute servo motor actuators for
+                  reliable object detection and routing.</li>
+                <li>Developed an automated Python GPIO daemon for real-time item detection, tally logging, and sensor
+                  verification.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Projects -->
+        <section class="resume-section">
+          <h2 class="font-mono font-bold uppercase tracking-wider text-neutral-950 border-b border-neutral-400">
+            Projects
+          </h2>
+          <div class="proj-grid grid grid-cols-2 text-neutral-900">
+            <div class="proj-card col-span-2 bg-neutral-50 rounded border border-neutral-300">
+              <div class="flex justify-between items-baseline gap-2">
+                <div class="font-bold text-[12px] text-neutral-950">Health &amp; Vitals Monitoring System</div>
+                <span class="font-mono text-[10.5px] font-medium text-neutral-800 shrink-0">May 2023 – Jul 2023</span>
+              </div>
+              <div class="font-mono text-[10px] font-semibold text-red-800">Embedded Hardware Project • Arduino, Pulse
+                Oximetry &amp; Temperature Sensors</div>
+              <p class="text-neutral-800">
+                Developed an analog and digital biological data acquisition node using Arduino microcontrollers,
+                conditioning pulse oximetry and physiological temperature sensor inputs with ADC filtering algorithms to
+                minimize ambient sensor noise.
+              </p>
+            </div>
+            <div class="proj-card bg-neutral-50 rounded border border-neutral-300">
+              <div class="font-bold text-[12px] text-neutral-950">Bored? — A Mystery Solving Game</div>
+              <div class="font-mono text-[10px] font-semibold text-red-800">AI-Generated Web Game • Built via Prompting
+              </div>
+              <p class="text-neutral-800">
+                Interactive web-based deduction game created using AI prompting, featuring narrative case files, suspect
+                alibis, and evidence-based reasoning.
+              </p>
+            </div>
+            <div class="proj-card bg-neutral-50 rounded border border-neutral-300">
+              <div class="font-bold text-[12px] text-neutral-950">Mini-Games-Mania</div>
+              <div class="font-mono text-[10px] font-semibold text-red-800">AI-Generated Web Game • Prompting, Firebase
+                Studio &amp; Vercel</div>
+              <p class="text-neutral-800">
+                Casual multiplayer party game platform created using AI prompting with Firebase Studio and deployed on
+                Vercel.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Education -->
+        <section class="resume-section">
+          <h2 class="font-mono font-bold uppercase tracking-wider text-neutral-950 border-b border-neutral-400">
+            Education
+          </h2>
+
+          <div class="flex justify-between items-baseline gap-4">
+            <div>
+              <div class="font-bold text-[12.5px] text-neutral-950">Bachelor of Technology (B.Tech) in Electronics and
+                Communication Engineering</div>
+              <div class="text-[11.5px] font-medium text-neutral-800">Vishnu Institute of Technology (Autonomous)</div>
+              <div class="text-[11px] text-neutral-800 mt-0.5"><strong
+                  class="text-neutral-950">Extracurricular:</strong> Co-Organizer, Engineering Project Expo — College
+                Annual Technical Festival</div>
+            </div>
+            <span class="font-mono text-[11px] font-medium text-neutral-800 shrink-0">2022 – 2025</span>
+          </div>
+
+          <div class="flex justify-between items-baseline gap-4 pt-1">
+            <div>
+              <div class="font-bold text-[12.5px] text-neutral-950">Diploma in Electronics and Communication Engineering
+              </div>
+              <div class="text-[11.5px] font-medium text-neutral-800">Smt. B. Seetha Polytechnic</div>
+            </div>
+            <span class="font-mono text-[11px] font-medium text-neutral-800 shrink-0">2019 – 2022</span>
+          </div>
+        </section>
+
+        <!-- Accredited Certifications -->
+        <section class="resume-section">
+          <h2 class="font-mono font-bold uppercase tracking-wider text-neutral-950 border-b border-neutral-400">
+            Accredited Certifications
+          </h2>
+          <div class="cert-grid grid grid-cols-2 text-neutral-900">
+            <div class="cert-card bg-neutral-50 rounded border border-neutral-300 leading-snug">
+              <div class="flex justify-between items-baseline gap-2">
+                <strong class="text-neutral-950">HackerRank</strong>
+                <span class="font-mono text-[9.5px] font-medium text-neutral-700 shrink-0">Dec 2026</span>
+              </div>
+              Orchestrate — Built &amp; Deployed an AI Agent (Rank #1173 / 4,459)
+            </div>
+            <a href="https://academy.hackthebox.com/achievement/badge/ba738bc3-efc1-11ef-864f-bea50ffe6cb4"
+              target="_blank" rel="noopener noreferrer"
+              class="cert-card block bg-neutral-50 rounded border border-neutral-300 hover:border-neutral-500 transition-colors leading-snug">
+              <strong class="text-neutral-950 block">Hack The Box Academy</strong>
+              Solid Basis: Network Foundations
+            </a>
+            <a href="https://www.credly.com/badges/0aa99b23-f8f8-4e09-b4ab-2ee9e76d9331" target="_blank"
+              rel="noopener noreferrer"
+              class="cert-card block bg-neutral-50 rounded border border-neutral-300 hover:border-neutral-500 transition-colors leading-snug">
+              <strong class="text-neutral-950 block">Cisco Networking Academy</strong>
+              Networking Basics (Protocols &amp; IP Addressing)
+            </a>
+            <div class="cert-card bg-neutral-50 rounded border border-neutral-300 leading-snug">
+              <strong class="text-neutral-950 block">Cisco Networking Academy</strong>
+              IT Essentials (PC Hardware &amp; OS Maintenance)
+            </div>
+          </div>
+        </section>
+
+        <!-- Technical Skills -->
+        <section class="resume-section">
+          <h2 class="font-mono font-bold uppercase tracking-wider text-neutral-950 border-b border-neutral-400">
+            Technical Skills
+          </h2>
+          <div class="grid grid-cols-4 gap-3 text-[11.2px] leading-snug">
+            <div>
+              <div class="font-mono font-bold text-neutral-950 mb-0.5">Embedded &amp; IoT</div>
+              <div class="text-neutral-800">Raspberry Pi, ESP32, Arduino, Sensors &amp; Actuators, GPIO</div>
+            </div>
+            <div>
+              <div class="font-mono font-bold text-neutral-950 mb-0.5">Autonomous &amp; QA</div>
+              <div class="text-neutral-800">AV SWQ, HD Mapping Tools, System Analysis, Regression Testing</div>
+            </div>
+            <div>
+              <div class="font-mono font-bold text-neutral-950 mb-0.5">Telecom &amp; CAD</div>
+              <div class="text-neutral-800">Aramis-DT, Katapault, Sag Validation, Optical Fiber Routing</div>
+            </div>
+            <div>
+              <div class="font-mono font-bold text-neutral-950 mb-0.5">Networking &amp; Code</div>
+              <div class="text-neutral-800">Python, Linux, TCP/IP, Vulnerability Analysis, SQL, Git</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Profiles & Portfolio Links -->
+        <section class="resume-section pt-2 border-t border-neutral-300" style="margin-top: 11px;">
+          <div class="grid grid-cols-3 gap-2 font-mono text-[9.5px] text-neutral-900 leading-snug">
+            <div>
+              <strong class="text-neutral-950 block uppercase tracking-wider text-[8.5px]">Portfolio</strong>
+              <a href="https://arya-vardhan.github.io/Portfolio/index.html" target="_blank" rel="noopener noreferrer" class="hover:underline text-neutral-800 break-all">arya-vardhan.github.io/Portfolio/index.html</a>
+            </div>
+            <div>
+              <strong class="text-neutral-950 block uppercase tracking-wider text-[8.5px]">Hack The Box</strong>
+              <a href="https://app.hackthebox.com/public/users/1947559" target="_blank" rel="noopener noreferrer" class="hover:underline text-neutral-800 break-all">app.hackthebox.com/public/users/1947559</a>
+            </div>
+            <div>
+              <strong class="text-neutral-950 block uppercase tracking-wider text-[8.5px]">TryHackMe</strong>
+              <a href="https://tryhackme.com/p/aryavardhan" target="_blank" rel="noopener noreferrer" class="hover:underline text-neutral-800 break-all">tryhackme.com/p/aryavardhan</a>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Live A4 Fit-to-Screen Preview Controller (screen only) -->
+  <script class="no-print">
+    (() => {
+      const sheet = document.getElementById('a4-sheet');
+      const scaler = document.getElementById('a4-scaler');
+      const stage = document.getElementById('preview-stage');
+      const toggleBtn = document.getElementById('zoom-toggle');
+      const statusEl = document.getElementById('page-status');
+      let fitMode = true;
+
+      function applyScale() {
+        if (!sheet || !scaler || !stage) return;
+        // Measure natural A4 size in CSS px
+        const sheetW = sheet.offsetWidth;
+        const sheetH = sheet.scrollHeight;
+        const a4H = Math.round(sheetW * (297 / 210));
+        const availW = Math.max(280, window.innerWidth - 32);
+        const availH = Math.max(360, window.innerHeight - 108);
+
+        let scale = 1;
+        if (fitMode) {
+          scale = Math.min(1, availW / sheetW, availH / Math.max(a4H, sheetH));
+        } else {
+          scale = Math.min(1, availW / sheetW);
+        }
+
+        scaler.style.transform = `scale(${scale.toFixed(4)})`;
+        stage.style.height = `${Math.ceil(Math.max(a4H, sheetH) * scale) + 38}px`;
+
+        if (toggleBtn) {
+          toggleBtn.textContent = fitMode ? 'Zoom 100%' : 'Fit Page';
+        }
+        if (statusEl) {
+          const lastSection = sheet.querySelector('section:last-of-type');
+          const contentBottom = lastSection
+            ? (lastSection.offsetTop + lastSection.offsetHeight + 28) // include bottom margin allowance
+            : sheetH;
+          const pct = Math.min(199, Math.round((contentBottom / a4H) * 100));
+          const overflow = contentBottom > a4H + 4;
+          statusEl.textContent = overflow
+            ? `A4 • Overflow (${pct}%)`
+            : `A4 • 1 Page (${pct}% full)`;
+          statusEl.classList.toggle('text-red-400', overflow);
+          statusEl.classList.toggle('text-amber-200/90', !overflow);
+        }
+      }
+
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', () => {
+          fitMode = !fitMode;
+          applyScale();
+        });
+      }
+
+      window.addEventListener('resize', applyScale);
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => setTimeout(applyScale, 100));
+      }
+      applyScale();
+      setTimeout(applyScale, 300);
+    })();
+  </script>
+</body>
+
+</html>

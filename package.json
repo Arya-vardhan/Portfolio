@@ -6,6 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:resume-pdf": "node scripts/generate-resume-pdf.mjs",
+    "build:resume-docx": "python scripts/generate-resume-docx.py",
+    "build:resumes": "npm run build:resume-pdf && npm run build:resume-docx",
     "preview": "vite preview"
   },
   "devDependencies": {
